@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CineTrack · Movie Tracker</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand-wrap">
+          <div class="brand-icon" aria-hidden="true">CT</div>
+          <div>
+            <div class="brand">CineTrack</div>
+            <small class="brand-sub">Movie Tracker</small>
+          </div>
+        </div>
+
+        <div class="stats-panel">
+          <div class="stat-row">
+            <span>Titles</span>
+            <strong id="side-total">0</strong>
+          </div>
+          <div class="stat-row">
+            <span>Watched</span>
+            <strong id="side-watched">0</strong>
+          </div>
+          <div class="stat-row">
+            <span>Favorites</span>
+            <strong id="side-fav">0</strong>
+          </div>
+          <button type="button" id="reset-list-btn" class="btn ghost full">
+            Reset list
+          </button>
+        </div>
+
+        <nav class="side-nav" aria-label="Main navigation">
+          <button type="button" class="nav-btn active" data-page="dashboard">
+            Dashboard
+          </button>
+          <button type="button" class="nav-btn" data-page="my-list">
+            My List
+          </button>
+          <button type="button" class="nav-btn" data-page="favorites">
+            Favorites
+          </button>
+          <button type="button" class="nav-btn" data-page="explore">
+            Explore
+          </button>
+          <button type="button" class="nav-btn" data-page="about">About</button>
+          <button type="button" class="nav-btn" data-page="settings">
+            Settings
+          </button>
+        </nav>
+      </aside>
+
+      <div class="content-wrap">
+        <header class="topbar">
+          <form id="search-form" class="top-search">
+            <input
+              type="search"
+              id="search-input"
+              placeholder="Search movies..."
+            />
+          </form>
+
+          <div class="topbar-actions">
+            <button type="button" id="theme-toggle" class="btn ghost">
+              Baby Purple Light
+            </button>
+            <button type="button" class="btn gradient" data-go="explore">
+              + Add Movie
+            </button>
+            <button
+              type="button"
+              id="profile-btn"
+              class="profile-btn"
+              aria-haspopup="dialog"
+              aria-controls="profile-modal"
+            >
+              <span id="profile-avatar" class="profile-avatar" aria-hidden="true">MF</span>
+              <span id="profile-name" class="profile-name">Movie Fan</span>
+            </button>
+          </div>
+        </header>
+
+        <main class="main-content">
+          <!-- DASHBOARD -->
+          <section id="page-dashboard" class="page active">
+            <div id="api-banner" class="notice-banner hidden">
+              <span>Add your free TMDB key to unlock trending movies and online search.</span>
+              <button type="button" class="btn gradient" data-go="settings">
+                Add my key
+              </button>
+            </div>
+
+            <div id="featured-banner" class="hero-card"></div>
+
+            <div class="section-block">
+              <div class="panel-head">
+                <h2>To Watch</h2>
+                <button type="button" class="link-btn" id="view-all-towatch">
+                  View All &rarr;
+                </button>
+              </div>
+              <div id="dashboard-towatch-row" class="scroll-row"></div>
+            </div>
+
+            <div class="section-block panel-card">
+              <div class="panel-head">
+                <h2>In My List</h2>
+                <button type="button" class="link-btn" data-go="my-list">
+                  See all &rarr;
+                </button>
+              </div>
+              <div id="dashboard-mini-list" class="mini-grid"></div>
+            </div>
+
+            <div class="section-block">
+              <div class="panel-head">
+                <h2>Trending This Week</h2>
+                <p id="trending-status" class="status-text"></p>
+              </div>
+              <div id="trending-row" class="scroll-row"></div>
+            </div>
+          </section>
+
+          <!-- MY LIST -->
+          <section id="page-my-list" class="page">
+            <div class="page-head">
+              <h1>My List</h1>
+              <select id="sort-select" aria-label="Sort movies">
+                <option value="newest">Sort: Newest First</option>
+                <option value="rating">Sort: Highest Rating</option>
+                <option value="title">Sort: Title A-Z</option>
+              </select>
+            </div>
+
+            <div class="filter-tabs" role="tablist">
+              <button type="button" class="tab-btn active" data-filter="all">
+                All (<span id="count-all">0</span>)
+              </button>
+              <button type="button" class="tab-btn" data-filter="toWatch">
+                To Watch (<span id="count-toWatch">0</span>)
+              </button>
+              <button type="button" class="tab-btn" data-filter="watched">
+                Watched (<span id="count-watched">0</span>)
+              </button>
+              <button type="button" class="tab-btn" data-filter="favorites">
+                Favorites (<span id="count-favorites">0</span>)
+              </button>
+            </div>
+
+            <div id="list-grid" class="card-grid"></div>
+          </section>
+
+          <!-- FAVORITES -->
+          <section id="page-favorites" class="page">
+            <div class="page-head">
+              <h1>Favorites</h1>
+            </div>
+            <div id="favorites-grid" class="card-grid"></div>
+          </section>
+
+          <!-- EXPLORE -->
+          <section id="page-explore" class="page">
+            <div class="explore-grid">
+              <form id="add-form" class="panel-card">
+                <h2>Add Your Own</h2>
+
+                <input type="text" id="manual-title" placeholder="Title" />
+
+                <select id="manual-genre">
+                  <option value="Action Thriller">Action Thriller</option>
+                  <option value="Sci-Fi">Sci-Fi</option>
+                  <option value="Drama">Drama</option>
+                  <option value="Animation">Animation</option>
+                  <option value="Comedy">Comedy</option>
+                  <option value="Thriller">Thriller</option>
+                </select>
+
+                <input
+                  type="number"
+                  id="manual-rating"
+                  min="1"
+                  max="10"
+                  step="0.1"
+                  placeholder="Rating (1 - 10)"
+                />
+
+                <textarea
+                  id="manual-plot"
+                  rows="3"
+                  placeholder="Short plot / about (optional)"
+                ></textarea>
+
+                <label class="field-label" for="manual-file">
+                  Picture (optional file)
+                </label>
+                <input type="file" id="manual-file" accept="image/*" />
+
+                <input
+                  type="url"
+                  id="manual-url"
+                  placeholder="...or paste a picture link"
+                />
+
+                <button type="submit" class="btn gradient full">
+                  Add to My List
+                </button>
+                <p id="message" class="status-text" role="status"></p>
+              </form>
+              <div class="explore-results">
+                <div class="panel-head">
+                  <h2 id="explore-heading">Popular right now</h2>
+                  <button
+                    type="button"
+                    id="back-to-popular-btn"
+                    class="link-btn hidden"
+                  >
+                    Back to Popular
+                  </button>
+                </div>
+                <p id="explore-status" class="status-text"></p>
+                <div id="search-results" class="card-grid"></div>
+              </div>
+            </div>
+          </section>
+
+         <!-- ABOUT -->
+          <section id="page-about" class="page">
+            <div class="panel-card prose">
+              <span class="pick-badge">Your Personal Cinema Space</span>
+              <h1 class="hero-title">About CineTrack</h1>
+              <p>
+                CineTrack is a clean, fast movie tracker built to keep every
+                film on your radar—from weekend watchlists to all-time favorites
+                you love rewatching. You can discover trending and popular
+                titles through the TMDB API, search any movie in seconds, add
+                your own entries with custom posters and personal reviews, and
+                switch anytime between Midnight Dark and Baby Purple Light
+                themes.
+              </p>
+
+              <p>
+                Everything—including your watchlist, reviews, profile, theme
+                preference, and TMDB API key—stays stored right in your browser
+                using <code>localStorage</code>, with no account or server
+                needed.
+              </p>
+
+              <hr class="divider" />
+
+              <p>
+                Built by <strong>Roqia Amiri</strong> with the guidance and
+                support of instructor <strong>Freshta Nazari</strong>.
+              </p>
+            </div>
+          </section>
+
+          <!-- SETTINGS -->
+          <section id="page-settings" class="page">
+            <div class="panel-card settings-box">
+              <h1>Settings</h1>
+              <p class="muted">
+                Paste your free TMDB API key from themoviedb.org (Settings &rarr;
+                API). It stays saved in this browser.
+              </p>
+
+              <form id="settings-form" class="stack">
+                <label class="field-label" for="api-key-input">
+                  TMDB API Key
+                </label>
+                <input
+                  type="text"
+                  id="api-key-input"
+                  placeholder="Paste your TMDB API key..."
+                />
+                <button type="submit" class="btn gradient">Save Key</button>
+                <p id="settings-message" class="status-text" role="status"></p>
+              </form>
+
+              <hr class="divider" />
+
+              <div class="row-between">
+                <div>
+                  <h3>Appearance</h3>
+                  <p class="muted">
+                    Switch all pages between Dark Mode and Baby Purple Light.
+                  </p>
+                </div>
+                <button type="button" id="settings-theme-btn" class="btn ghost">
+                  Switch to Baby Purple Light
+                </button>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <!-- MOBILE BOTTOM NAV -->
+    <nav class="bottom-nav" aria-label="Mobile navigation">
+      <button type="button" class="nav-btn active" data-page="dashboard">
+        Home
+      </button>
+      <button type="button" class="nav-btn" data-page="my-list">List</button>
+      <button type="button" class="nav-btn" data-page="favorites">Favs</button>
+      <button type="button" class="nav-btn" data-page="explore">Explore</button>
+      <button type="button" class="nav-btn" data-page="settings">
+        Settings
+      </button>
+    </nav>
+
+    <!-- MOVIE DETAILS DIALOG -->
+    <div id="details-modal" class="modal hidden" role="dialog" aria-modal="true">
+      <div class="modal-card">
+        <button
+          type="button"
+          id="modal-close"
+          class="modal-close"
+          aria-label="Close"
+        >
+          ×
+        </button>
+        <div id="modal-body"></div>
+      </div>
+    </div>
+
+    <!-- USER PROFILE DIALOG -->
+    <div id="profile-modal" class="modal hidden" role="dialog" aria-modal="true">
+      <div class="modal-card">
+        <button type="button"
+          id="profile-modal-close"
+          class="modal-close"
+          aria-label="Close"
+        >
+          ×
+        </button>
+        <div class="profile-dialog-head">
+          <div id="profile-dialog-avatar" class="profile-avatar lg">MF</div>
+          <div>
+            <h2>Your Profile</h2>
+            <p id="profile-dialog-stats" class="muted">
+              0 titles · 0 watched · 0 favorites
+            </p>
+          </div>
+        </div>
+
+        <form id="profile-form" class="stack">
+          <label class="field-label" for="profile-name-input">
+            Display Name
+          </label>
+          <input
+            type="text"
+            id="profile-name-input"
+            maxlength="28"
+            placeholder="Your name..."
+          />
+
+          <label class="field-label" for="profile-initials-input">
+            Avatar Tag (1-2 chars)
+          </label>
+          <input
+            type="text"
+            id="profile-initials-input"
+            maxlength="2"
+            placeholder="MF"
+          />
+
+          <label class="field-label" for="profile-bio-input">Bio</label>
+          <textarea
+            id="profile-bio-input"
+            rows="2"
+            maxlength="120"
+            placeholder="Favorite genres or mood..."
+          ></textarea>
+
+          <button type="submit" class="btn gradient">Save Profile</button>
+          <p id="profile-message" class="status-text" role="status"></p>
+        </form>
+      </div>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
