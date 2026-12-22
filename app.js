@@ -1,6 +1,3 @@
-/* =========================================
-   1. MOVIE DATA AND CONFIGURATION
-========================================= */
 
 const STORAGE_KEY = "cinetrack.movies";
 const KEY_STORAGE = "cinetrack.tmdbKey";
@@ -186,9 +183,6 @@ function createMovieCards(moviesToDisplay, isNewMovie = false) {
   return movieCards;
 }
 
-/* =========================================
-   2. PAGES, RENDERING AND STATS
-========================================= */
 
 const moviesList = document.getElementById("list-grid");
 const favoritesGrid = document.getElementById("favorites-grid");
@@ -322,9 +316,9 @@ function renderFeaturedBanner() {
     movie.id +
     '" data-source="' +
     (isLocal ? "local" : "remote") +
-    '">View Details</button>' +
+  '">View Details</button>' +
     removeBtnHtml +
-    "</div></div>";
+  "</div></div>";
 }
 
 
@@ -340,7 +334,6 @@ function renderExploreList() {
     renderSearchResults(popularMovies);
   }
 }
-
 async function fillStarterPosters() {
   if (!tmdbApiKey) return;
   let changed = false;
@@ -363,7 +356,6 @@ async function fillStarterPosters() {
     renderAll();
   }
 }
-
 function renderAll() {
   renderMyList(getProcessedList());
 
@@ -386,10 +378,6 @@ function renderAll() {
 
   renderProfile();
 }
-
-/* =========================================
-   3. MOVIE MANAGEMENT & DETAILS DIALOG
-========================================= */
 
 function addNewMovie(title, rating, genre, picture, plot) {
   movies.unshift({
@@ -597,11 +585,6 @@ document.addEventListener("click", (event) => {
     openDetails(card.dataset.movieId, card.dataset.source);
   }
 });
-
-/* =========================================
-   4. FILTERS, SORT, THEME & SETTINGS
-========================================= */
-
 document.querySelectorAll(".tab-btn").forEach((button) => {
   button.addEventListener("click", () => {
     activeFilter = button.dataset.filter;
@@ -658,11 +641,6 @@ document
     loadPopular();
     renderAll();
   });
-
-/* =========================================
-   5. MANUAL MOVIE FORM
-========================================= */
-
 const titleInput = document.getElementById("manual-title");
 const genreInput = document.getElementById("manual-genre");
 const ratingInput = document.getElementById("manual-rating");
@@ -714,11 +692,6 @@ async function handleSubmit(event) {
 }
 
 form.addEventListener("submit", handleSubmit);
-
-/* =========================================
-   6. TMDB SEARCH, POPULAR NOW & TRENDING
-========================================= */
-
 function mapTmdbMovie(movie) {
   const firstGenreId = Array.isArray(movie.genre_ids)
     ? movie.genre_ids.at(0)
