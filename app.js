@@ -194,7 +194,6 @@ const moviesList = document.getElementById("list-grid");
 const favoritesGrid = document.getElementById("favorites-grid");
 const resultContainer = document.getElementById("search-results");
 const trendingRow = document.getElementById("trending-row");
-const toWatchRow = document.getElementById("dashboard-towatch-row");
 const trendingStatus = document.getElementById("trending-status");
 const exploreStatus = document.getElementById("explore-status");
 const exploreHeading = document.getElementById("explore-heading");
@@ -328,31 +327,7 @@ function renderFeaturedBanner() {
     "</div></div>";
 }
 
-function renderDashboardCategories() {
-  const toWatchMovies = movies.filter((movie) => !movie.isWatched);
-  toWatchRow.innerHTML = toWatchMovies.length
-    ? createMovieCards(toWatchMovies)
-    : '<p class="muted">Everything in your list is watched.</p>';
 
-  const mini = document.getElementById("dashboard-mini-list");
-  const slice = movies.slice(0, 6);
-  mini.innerHTML = slice.length
-    ? slice
-        .map(
-          (movie) =>
-            '<div class="mini-item"><div><strong>' +
-            movie.title +
-            '</strong><div class="muted">' +
-            movie.genre +
-            " · " +
-            movie.year +
-            "</div></div><span>" +
-            (movie.isWatched ? "Watched" : "To Watch") +
-            "</span></div>",
-        )
-        .join("")
-    : '<p class="muted">Your list is empty.</p>';
-}
 
 function renderExploreList() {
   if (showingSearchResults) {
@@ -408,7 +383,7 @@ function renderAll() {
     .classList.toggle("hidden", Boolean(tmdbApiKey));
 
   renderFeaturedBanner();
-  renderDashboardCategories();
+
   renderProfile();
 }
 
@@ -582,15 +557,7 @@ document.addEventListener("click", (event) => {
     switchPage(goBtn.dataset.go);
     return;
   }
-  if (event.target.closest("#view-all-towatch")) {
-    activeFilter = "toWatch";
-    document.querySelectorAll(".tab-btn").forEach((btn) => {
-      btn.classList.toggle("active", btn.dataset.filter === "toWatch");
-    });
-    switchPage("my-list");
-    renderAll();
-    return;
-  }
+  
 
   const featuredBtn = event.target.closest("#featured-details-btn");
   if (featuredBtn) {
