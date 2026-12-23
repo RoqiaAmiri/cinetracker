@@ -2,6 +2,7 @@
 const STORAGE_KEY = "cinetrack.movies";
 const KEY_STORAGE = "cinetrack.tmdbKey";
 const THEME_STORAGE = "cinetrack.theme";
+
 const PROFILE_STORAGE = "cinetrack.profile";
 const DEFAULT_TMDB_KEY = "f06842d8928feb817d472955a0ce36b8";
 
@@ -376,7 +377,6 @@ function renderAll() {
 
   renderFeaturedBanner();
 
-  renderProfile();
 }
 
 function addNewMovie(title, rating, genre, picture, plot) {
@@ -843,68 +843,6 @@ const defaultProfile = {
   bio: "Sci-fi and thriller lover.",
 };
 
-let userProfile = readStoredJson(PROFILE_STORAGE, { ...defaultProfile });
-
-const profileModal = document.getElementById("profile-modal");
-const profileNameEl = document.getElementById("profile-name");
-const profileAvatarEl = document.getElementById("profile-avatar");
-const profileDialogAvatarEl = document.getElementById("profile-dialog-avatar");
-const profileDialogStatsEl = document.getElementById("profile-dialog-stats");
-const profileNameInput = document.getElementById("profile-name-input");
-const profileInitialsInput = document.getElementById("profile-initials-input");
-const profileBioInput = document.getElementById("profile-bio-input");
-const profileMessage = document.getElementById("profile-message");
-
-function renderProfile() {
- const cleanName = (userProfile.name || "").trim() || "Movie Fan";
-  const cleanInitials = (
-    (userProfile.initials || "").trim() ||  cleanName.slice(0, 2)
-  ).toUpperCase();
-
-  profileNameEl.textContent = cleanName;
-  profileAvatarEl.textContent = cleanInitials;
-  profileDialogAvatarEl.textContent = cleanInitials;
-
-  const watched = movies.filter((movie) => movie.isWatched).length;
-  const fav = movies.filter((movie) => movie.isFavorite).length;
-  profileDialogStatsEl.textContent =
-    movies.length + " titles · " + watched + " watched · " + fav + " favorites";
-}
-
-document.getElementById("profile-btn").addEventListener("click", () => {
-  renderProfile();
- profileNameInput.value = userProfile.name || "";
-  profileInitialsInput.value = userProfile.initials || "";
-  profileBioInput.value = userProfile.bio || "";
-  profileMessage.textContent = "";
-  profileModal.classList.remove("hidden");
-});
-
-document.getElementById("profile-modal-close").addEventListener("click", () => {
-  profileModal.classList.add("hidden");
-});
-
-profileModal.addEventListener("click", (event) => {
-  if (event.target === profileModal) {
-    profileModal.classList.add("hidden");
-  }
-});
-
-document.getElementById("profile-form").addEventListener("submit", (event) => {
-  event.preventDefault();
-  userProfile = {
-    name: profileNameInput.value.trim() || "Movie Fan",
-    initials: (
-      profileInitialsInput.value.trim() ||
-      profileNameInput.value.trim().slice(0, 2) ||
-      "MF"
-    ).toUpperCase(),
-    bio: profileBioInput.value.trim(),
- };
-  localStorage.setItem(PROFILE_STORAGE, JSON.stringify(userProfile));
-  renderProfile();
-  profileMessage.textContent = "Profile saved!";
-});
 
 setInterval(() => {
   const pool = movies.length ? movies : trendingMovies;
